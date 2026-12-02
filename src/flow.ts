@@ -14,6 +14,8 @@ export interface FlowState {
   credits_remaining?: number;
   composer?: string;
   hint?: string;
+  // True when the Flow Chrome window could not be reached or could not load Flow at all.
+  unreachable?: boolean;
 }
 
 const IMAGE_TIMEOUT_MS = 3 * 60_000;

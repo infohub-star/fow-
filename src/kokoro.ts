@@ -53,7 +53,9 @@ export function speakWithKokoro(text: string, voice: string, target: string, spe
     try {
       await run(process.execPath, [WORKER, jobFile], { timeout: firstTime ? 20 * 60_000 : 5 * 60_000, maxBuffer: 16 * 1024 * 1024 }).catch(
         (err: Error & { stderr?: string }) => {
-          const detail = String(err.stderr || err.message).trim().split("\n").filter(Boolean).at(-1) ?? "no detail";
+          const lines = String(err.stderr || err.message).trim().split("\n").filter(Boolean);
+          const marked = lines.find((l) => l.startsWith("KOKORO_ERROR "))?.slice(13);
+          const detail = (marked ?? lines.filter((l) => l.length < 300).at(-1) ?? "no detail").replace(/\.$/, "");
           throw new Error(
             firstTime
               ? `Kokoro needs its voice model the first time (${KOKORO_MB} MB, downloaded once) and that failed: ${detail}. Check the internet connection and try again.`

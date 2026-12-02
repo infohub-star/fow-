@@ -7,6 +7,7 @@ import { z } from "zod";
 import { CACHE_DIR as CAPTIONS_DIR } from "./captions.js";
 import { HOME_DIR } from "./chrome.js";
 import { OUTPUT_ROOT, shapes, type Core } from "./core.js";
+import { errorText } from "./platform.js";
 
 export const PORT = Number(process.env.FLOW_MCP_PORT ?? 8787);
 export const TOKEN_FILE = join(HOME_DIR, "token");
@@ -47,10 +48,16 @@ function sendMedia(req: IncomingMessage, res: ServerResponse, file: string) {
   if (!(inside(file, OUTPUT_ROOT) || inside(file, UPLOAD_DIR) || inside(file, CAPTIONS_DIR)) || !existsSync(file)) return json(res, 404, { error: "Not found." });
   const { size } = statSync(file);
   const type = MIME[extname(file).toLowerCase()] ?? "application/octet-stream";
-  const range = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
-  if (range) {
-    const start = range[1] ? Number(range[1]) : 0;
-    const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  const range = req.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
+  if (range && (range[1] || range[2])) {
+    // "bytes=-N" asks for the LAST N bytes. A range the file cannot satisfy (past its end, or backwards) gets a 416,
+    // which a <video> asks for after the file under it was replaced by a shorter take.
+    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start >= size || start > end) {
+      res.writeHead(416, { "content-range": `bytes */${size}` });
+      return res.end();
+    }
     res.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
     return createReadStream(file, { start, end }).pipe(res);
   }
@@ -93,7 +100,8 @@ export async function startServer(core: Core): Promise<ServerRole> {
       }
 
       const method = url.pathname.match(/^\/api\/(\w+)$/)?.[1] as keyof Core | undefined;
-      if (req.method === "POST" && method && typeof core[method] === "function") {
+      // Only the Core's own methods: never anything inherited from Object ("constructor", "toString"...).
+      if (req.method === "POST" && method && !(method in Object.prototype) && typeof core[method] === "function") {
         const raw = (await readBody(req, 1024 * 1024)).toString() || "{}";
         const shape = (shapes as Record<string, z.ZodRawShape>)[method];
         const args = shape ? z.object(shape).parse(JSON.parse(raw)) : undefined;
@@ -101,7 +109,10 @@ export async function startServer(core: Core): Promise<ServerRole> {
       }
       json(res, 404, { error: "Not found." });
     } catch (err) {
-      const message = err instanceof z.ZodError ? err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") : err instanceof Error ? err.message : String(err);
+      const message = err instanceof z.ZodError ? err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") : errorText(err);
+      // A failure after the answer has started (a media stream) cannot be sent as JSON; writing headers again would
+      // throw outside this handler and take the whole process, Claude's tools and queue included, down with it.
+      if (res.headersSent) return void res.destroy();
       json(res, 400, { error: message });
     }
   });

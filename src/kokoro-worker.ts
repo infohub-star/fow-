@@ -14,6 +14,18 @@ interface Job {
   model: string;
 }
 
+// An uncaught error would make Node print the offending source line first, and for the phonemizer that line is a
+// whole minified bundle, which then ended up as the "reason" shown to the user. Report one plain line instead, marked
+// so kokoro.ts can find it, with the underlying cause (a failed download names its host).
+const fail = (err: unknown): never => {
+  const e = err as Error & { cause?: { code?: string; hostname?: string; message?: string } };
+  const cause = e?.cause ? ` (${[e.cause.code, e.cause.hostname].filter(Boolean).join(" ") || e.cause.message})` : "";
+  process.stderr.write(`KOKORO_ERROR ${(e?.message ?? String(err)).split("\n")[0]}${cause}\n`);
+  process.exit(1);
+};
+// The phonemizer (an Emscripten build) installs its own uncaughtException handler that rethrows, and it runs before
+// any handler added here, so the model load and the takes are caught directly instead.
+
 const job = JSON.parse(readFileSync(process.argv[2], "utf8")) as Job;
 env.cacheDir = job.cache;
 
@@ -48,13 +60,22 @@ function trim(a: Float32Array): Float32Array {
   return a.subarray(Math.max(0, start - margin), Math.min(a.length, end + 1 + margin));
 }
 
-const tts = await KokoroTTS.from_pretrained(job.model, { dtype: "fp32", device: "cpu" });
+let tts: KokoroTTS;
+try {
+  tts = await KokoroTTS.from_pretrained(job.model, { dtype: "fp32", device: "cpu" });
+} catch (err) {
+  fail(err);
+}
 const pause = new Float32Array(Math.round(RATE * 0.4));
 const parts: Float32Array[] = [];
-for (const [i, chunk] of chunks(job.text).entries()) {
-  if (i) parts.push(pause);
-  const audio = await tts.generate(chunk, { voice: job.voice as never, speed: job.speed });
-  parts.push(trim(audio.audio as Float32Array));
+try {
+  for (const [i, chunk] of chunks(job.text).entries()) {
+    if (i) parts.push(pause);
+    const audio = await tts!.generate(chunk, { voice: job.voice as never, speed: job.speed });
+    parts.push(trim(audio.audio as Float32Array));
+  }
+} catch (err) {
+  fail(err);
 }
 
 const samples = parts.reduce((n, p) => n + p.length, 0);

@@ -15,6 +15,17 @@ export const BIN = IS_MAC ? "the Mac's Trash" : IS_WIN ? "the Recycle Bin" : "th
 
 export const FFMPEG_HINT = IS_MAC ? "brew install ffmpeg" : IS_WIN ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg";
 
+// Error text fit to show a person or an assistant: no terminal colour codes, and none of Playwright's multi-line
+// "Call log" that follows the one line that says what went wrong. A browser that cannot load Flow at all is named
+// as such instead of as a raw net:: code.
+export function errorText(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const text = raw.replace(/\u001b\[[0-9;]*m/g, "").split(/\n\s*Call log:/)[0].trim();
+  const net = text.match(/page\.goto: (net::ERR_[A-Z_]+) at (\S+)/);
+  if (net) return `The Flow Chrome window could not load ${net[2]} (${net[1]}). Check this computer's internet connection, then try again.`;
+  return text;
+}
+
 // PowerShell single-quoted string: the only character that needs escaping is the quote itself.
 export const psQuote = (s: string) => `'${s.replace(/'/g, "''")}'`;
 

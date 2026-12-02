@@ -8,9 +8,9 @@ import { KOKORO_DEFAULT_VOICE, KOKORO_MB, KOKORO_VOICES, kokoroReady, speakWithK
 import { extractFirstFrame, extractFrameAt, extractLastFrame } from "./chain.js";
 import { burnCaptions, captionedName, captionSetup, previewCaptions, transcribe } from "./captions.js";
 import { presenter } from "./presenter.js";
-import { characterLook, createCharacter, createProject, downloadAsset, downloadCollection, trashAsset, editCharacter, getFlowState, listAssets, forgetCharacter, listCharacters, rememberCharacter, runAgentBatch, runContinue, runEdit, runGeneration } from "./flow.js";
+import { characterLook, createCharacter, createProject, downloadAsset, downloadCollection, trashAsset, editCharacter, getFlowState, type FlowState, listAssets, forgetCharacter, listCharacters, rememberCharacter, runAgentBatch, runContinue, runEdit, runGeneration } from "./flow.js";
 import { JobQueue, type Job } from "./queue.js";
-import { BIN, COMPUTER, moveToBin } from "./platform.js";
+import { errorText, BIN, COMPUTER, moveToBin } from "./platform.js";
 import { TECHNIQUES, techniqueById } from "./techniques.js";
 
 export const OUTPUT_ROOT = process.env.FLOW_MCP_OUTPUT ?? join(homedir(), "flow-mcp-out");
@@ -512,7 +512,14 @@ export class LocalCore implements Core {
   });
 
   async status({ detailed }: Args<"status">) {
-    const flow = await getFlowState(detailed && !this.queue.busy);
+    // The queue is reported even when Flow cannot be reached: queued and finished jobs live here, not in Chrome.
+    const flow: FlowState = await getFlowState(detailed && !this.queue.busy).catch((err) => ({
+      url: "",
+      signedIn: false,
+      inProject: false,
+      unreachable: true,
+      hint: `Flow could not be reached. ${errorText(err)} If the Flow Chrome window was closed, run \`npm run login\` to open it again.`,
+    }));
     return { flow, pacing: this.queue.pausedReason, output_root: OUTPUT_ROOT, jobs: this.queue.list().map(jobView) };
   }
 
@@ -573,6 +580,8 @@ export class LocalCore implements Core {
   }
 
   async wait({ job_ids, timeout_seconds }: Args<"wait">) {
+    const unknown = (job_ids ?? []).filter((id) => !this.queue.get(id));
+    if (unknown.length) throw new Error(`No job with id ${unknown.join(", ")}. Use flow_status to list jobs.`);
     const pick = () => (job_ids ? job_ids.map((id) => this.queue.get(id)).filter((j): j is Job => Boolean(j)) : this.queue.list());
     const deadline = Date.now() + timeout_seconds * 1000;
     while (Date.now() < deadline && pick().some((j) => j.status === "queued" || j.status === "running")) {

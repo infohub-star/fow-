@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { LocalCore, shapes, type Core } from "./core.js";
 import { PLAYBOOK } from "./playbook.js";
+import { errorText } from "./platform.js";
 import { RemoteCore } from "./remote.js";
 import { PORT, startServer } from "./server.js";
 
@@ -21,7 +22,7 @@ const reply = async (work: Promise<unknown>, extra: object = {}): Promise<ToolRe
     const body = Array.isArray(data) ? data : { ...(data as object), ...extra };
     return { content: [{ type: "text", text: JSON.stringify(body, null, 2) }] };
   } catch (err) {
-    return { content: [{ type: "text", text: JSON.stringify({ error: err instanceof Error ? err.message : String(err) }, null, 2) }], isError: true };
+    return { content: [{ type: "text", text: JSON.stringify({ error: errorText(err) }, null, 2) }], isError: true };
   }
 };
 
@@ -44,7 +45,7 @@ const patient = async (tool: string, work: Promise<unknown>): Promise<unknown> =
     },
     (err) => {
       task.status = "failed";
-      task.error = err instanceof Error ? err.message : String(err);
+      task.error = errorText(err);
     },
   );
   let timer: NodeJS.Timeout | undefined;
