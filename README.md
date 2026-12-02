@@ -36,6 +36,11 @@ headless or asleep mid-run.
 
 ## Install
 
+**One click:** double-click **Setup Flow MCP.command** (Mac) or **Setup Flow MCP.cmd** (Windows), downloaded from
+this repo. It checks Node.js, git and Chrome, installs flow-mcp into `~/flow-mcp`, connects it to Claude Code and the
+Claude app, opens the Flow sign-in window, and can start Claude Code on the storyboard images in
+`storyboards/RUN-IN-FLOW.md`. On a Mac, if it "can't be opened", right-click it → Open. By hand:
+
 ```bash
 git clone https://github.com/GTAI-1/flow-mcp.git
 cd flow-mcp
