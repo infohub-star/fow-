@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Think with Claude Storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EFE6; --ink:#2E3A33; --dim:#6B6B62; --line:#DCD5C6;
+  --deep:#375945; --forest:#203931; --mid:#6D9051; --sage:#A8BC87; --leaf:#607F4D;
+  --blue:#93B7D2; --blue2:#5E87B0; --copper:#BC713A; --red:#E14739; --skin:#F8BB84; --sun:#FBC472; --orange:#E8913A;
+  --card:#FFFDF8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1F2420;--ink:#ECE7DC;--dim:#A8A699;--line:#3A423B;--card:#2A302B}}
+:root[data-theme="dark"]{--paper:#1F2420;--ink:#ECE7DC;--dim:#A8A699;--line:#3A423B;--card:#2A302B}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;padding:28px 16px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:300;letter-spacing:.22em;text-transform:uppercase;font-size:clamp(22px,4vw,34px)}
+h2{font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:18px;margin:34px 0 12px}
+.sub{color:var(--dim);letter-spacing:.06em;margin-top:6px}
+.rule{width:56px;height:3px;background:var(--orange);margin:16px 0 22px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.meta div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.meta b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+.sw i{width:22px;height:22px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+.scene{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.scene svg{width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);display:block}
+.num{font-size:13px;letter-spacing:.18em;color:var(--orange);font-weight:600;text-transform:uppercase}
+.scene h3{font-weight:400;font-size:22px;letter-spacing:.08em;text-transform:uppercase;margin:2px 0 10px}
+dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px}
+dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding-top:2px}
+dd{overflow-wrap:anywhere}
+dd a{color:var(--deep)}
+.vo{font-size:17px}
+.prompt{font-size:14px;color:var(--dim);background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:8px 10px}
+.note{background:var(--card);border-left:3px solid var(--orange);padding:10px 14px;border-radius:6px;margin-top:10px}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr)}.scene svg{max-width:300px;margin:0 auto}dl{grid-template-columns:minmax(0,1fr)}dt{padding-top:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Think with Claude</h1>
+  <div class="sub">What Is Claude? · Beginner's Short · storyboard in the "Simple Days" style</div>
+  <div class="rule"></div>
+
+  <div class="meta">
+    <div><b>Format</b>YouTube Shorts / Reels · 9:16 · 1080×1920 · 30 fps</div>
+    <div><b>Length</b>about 1:21 (194 words, retimed below)</div>
+    <div><b>Voice</b>your cloned voice, warm-energetic trainer tone</div>
+    <div><b>Pictures</b>Flow (Nano Banana) stills in the Simple Days look, free</div>
+    <div><b>Words on screen</b>added in the edit, never drawn by the AI</div>
+    <div><b>Type</b>Jost: thin, wide-spaced capitals for titles, regular for body</div>
+  </div>
+  <h2>Palette (sampled from your reference)</h2>
+  <div class="swatches" id="sw"></div>
+  <p class="note">These frames are hand-drawn previews of the look and layout. The real pictures come from Flow, using the prompt under each frame. The presenter is a stand-in until there's an illustrated version of you.</p>
+
+  <h2>How each picture is made</h2>
+  <div class="meta">
+    <div><b>1 · Find</b>A real photo for the moment: free-licence Unsplash or Pexels (never Unsplash+), or your own photo for every presenter shot.</div>
+    <div><b>2 · Redraw</b>Flow (Nano Banana, free) with the photo as reference and the new <i>img-photo-to-simple-days</i> preset: same pose and people, Simple Days look.</div>
+    <div><b>3 · Plates</b>Scenes with no people use the <i>img-simple-days</i> preset from words only, so the backgrounds stay clean.</div>
+    <div><b>4 · Edit</b>Cards, captions and buttons are laid on top in the edit, so every word is spelt right.</div>
+  </div>
+
+  <h2>Frames</h2>
+  <div id="scenes"></div>
+</div>
+
+<script>
+const P = { paper:"#F3EFE6", deep:"#375945", forest:"#203931", mid:"#6D9051", sage:"#A8BC87", leaf:"#607F4D", blue:"#93B7D2", blue2:"#5E87B0", copper:"#BC713A", red:"#E14739", skin:"#F8BB84", sun:"#FBC472", orange:"#E8913A", ink:"#3B463F", card:"#FFFDF8", grey:"#8A877C", hair:"#2F2A26" };
+document.getElementById("sw").innerHTML = [["Paper","paper"],["Deep green","deep"],["Mid green","mid"],["Sage","sage"],["Sky blue","blue"],["Copper","copper"],["Apple red","red"],["Peach","skin"],["Sun","sun"],["Accent","orange"]]
+  .map(([n,k]) => `<span class="sw"><i style="background:${P[k]}"></i>${n} ${P[k]}</span>`).join("");
+
+/* ---------- drawing kit: flat shapes on a 1080x1920 canvas ---------- */
+const arch = (x,y,w,h,c,o=1) => `<path d="M${x} ${y+h}V${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2}V${y+h}Z" fill="${c}" opacity="${o}"/>`;
+const circ = (x,y,r,c,o=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const half = (x,y,r,c) => `<path d="M${x-r} ${y}A${r} ${r} 0 0 1 ${x+r} ${y}Z" fill="${c}"/>`;
+const leaf = (x,y,s,rot,c) => { let g=`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0C10 -90 0 -180 -10 -260" stroke="${c}" stroke-width="5" fill="none"/>`;
+  for (let i=0;i<6;i++){ const yy=-30-i*38, side=i%2?1:-1; g+=`<ellipse cx="${side*26}" cy="${yy}" rx="30" ry="12" fill="${c}" transform="rotate(${side*-35} ${side*26} ${yy})"/>`; } return g+"</g>"; };
+const card = (x,y,w,h,c=P.card,r=26,sh=true) => (sh?`<rect x="${x+8}" y="${y+12}" width="${w}" height="${h}" rx="${r}" fill="#000" opacity=".08"/>`:"")+`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const T = (x,y,s,txt,o={}) => `<text x="${x}" y="${y}" font-family="Jost,sans-serif" font-size="${s}" font-weight="${o.w??300}" fill="${o.c??P.ink}" text-anchor="${o.a??"middle"}" letter-spacing="${o.ls??s*0.14}" ${o.extra??""}>${txt}</text>`;
+const lines = (x,y,w,n,gap=34,c="#CFC8B8",widths) => Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*gap}" width="${(widths?.[i]??(i===n-1?0.6:1))*w}" height="12" rx="6" fill="${c}"/>`).join("");
+const footer = () => T(540,1872,26,"thinkwithclaude.com",{c:P.grey,ls:5,w:400});
+const label = (y,txt,c=P.orange) => T(540,y,30,txt,{c,w:600,ls:9});
+const title = (y,txt,s=70) => T(540,y,s,txt,{w:300,ls:s*0.18});
+
+function garden(sunX=820, sunY=330, dense=1){
+  return circ(sunX,sunY,120,P.sun,.9)
+    + arch(-40,1260,300,700,P.sage,.75) + arch(170,1380,260,600,P.deep) + half(560,1920,330,P.mid)
+    + arch(760,1300,320,700,P.sage,.55) + circ(930,1560,150,P.leaf) + arch(880,1500,260,500,P.deep,.9)
+    + (dense? leaf(120,1330,1,-12,P.leaf)+leaf(990,1420,.9,14,P.mid) : "");
+}
+
+// Presenter stand-in, flat and geometric: dark hair, sky-blue shirt, closed-eye calm face, rosy cheek.
+function presenter(cx, base, s=1, pose="talk"){
+  const g = (inner) => `<g transform="translate(${cx} ${base}) scale(${s})">${inner}</g>`;
+  let b = "";
+  b += `<path d="M-250 0L-215 -300Q-150 -390 0 -400Q150 -390 215 -300L250 0Z" fill="${P.blue}"/>`;          // shirt
+  b += `<path d="M0 -400Q150 -390 215 -300L250 0L60 0Z" fill="${P.blue2}" opacity=".35"/>`;                  // shirt shade plane
+  b += `<path d="M-70 -400L0 -300L70 -400Z" fill="${P.card}" opacity=".9"/><path d="M-70 -400L0 -300L-30 -420Z" fill="${P.blue2}" opacity=".5"/>`; // collar
+  b += `<rect x="-48" y="-470" width="96" height="90" fill="${P.skin}"/><rect x="-48" y="-470" width="40" height="90" fill="#E9A36F" opacity=".45"/>`; // neck
+  b += `<path d="M-120 -600Q-125 -760 0 -770Q125 -760 120 -600Q118 -480 0 -455Q-118 -480 -120 -600Z" fill="${P.skin}"/>`; // head
+  b += `<path d="M-128 -620Q-140 -800 10 -805Q150 -800 132 -640Q100 -720 20 -715Q-60 -740 -128 -620Z" fill="${P.hair}"/>`; // hair
+  b += `<ellipse cx="-122" cy="-600" rx="20" ry="34" fill="#E9A36F"/>`;                                     // ear
+  b += `<path d="M-62 -610Q-40 -596 -18 -610" stroke="${P.ink}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 -610Q50 -596 72 -610" stroke="${P.ink}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  b += `<circle cx="-62" cy="-560" r="26" fill="#F2917A" opacity=".55"/><circle cx="78" cy="-560" r="26" fill="#F2917A" opacity=".55"/>`;
+  b += pose==="wave" || pose==="point" ? `<path d="M-30 -528Q5 -505 40 -528" stroke="${P.ink}" stroke-width="7" fill="none" stroke-linecap="round"/>` : `<path d="M-22 -525H32" stroke="${P.ink}" stroke-width="7" stroke-linecap="round"/>`;
+  if (pose==="think") b += `<path d="M-150 -40L-110 -330L-20 -470L40 -450L-30 -300L-60 0Z" fill="${P.blue}"/><circle cx="10" cy="-468" r="42" fill="${P.skin}"/>`;
+  if (pose==="point") b += `<path d="M190 -280L330 -560L380 -540L260 -250Z" fill="${P.blue}"/><circle cx="360" cy="-575" r="38" fill="${P.skin}"/><rect x="350" y="-660" width="22" height="70" rx="11" fill="${P.skin}"/>`;
+  if (pose==="wave") b += `<path d="M190 -280L300 -620L360 -610L270 -250Z" fill="${P.blue}"/><path d="M290 -700Q330 -720 370 -690L380 -620L300 -610Z" fill="${P.skin}"/>`;
+  if (pose==="shrug") b += `<path d="M-230 -300L-380 -380L-350 -430L-200 -360Z" fill="${P.blue}"/><path d="M230 -300L380 -380L350 -430L200 -360Z" fill="${P.blue}"/><circle cx="-380" cy="-420" r="36" fill="${P.skin}"/><circle cx="380" cy="-420" r="36" fill="${P.skin}"/>`;
+  return g(b);
+}
+
+const frame = (inner) => `<svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/></filter></defs>
+  <rect width="1080" height="1920" fill="${P.paper}"/>${inner}<rect width="1080" height="1920" filter="url(#grain)"/>${footer()}</svg>`;
+
+/* ---------- the scenes ---------- */
+const S = [
+ { n:"0", t:"0:00 – 0:00.3", d:"0.3 s", name:"Thumbnail", src:'<b>Your own photo</b> (chest-up, facing camera, plain light). You are the presenter, so this one has to be you.',
+   svg: frame(T(540,740,250,"CLAUDE",{c:P.sage,w:800,ls:2,extra:'opacity=".55"'}) + garden(840,300) + presenter(540,1700,1.05,"talk")
+     + `<rect x="250" y="190" width="580" height="90" rx="45" fill="${P.orange}"/>` + T(540,250,44,"New to Claude?",{c:"#fff",w:600,ls:4})
+     + card(110,1300,860,330,P.card) + T(540,1400,76,"3 THINGS",{w:800,ls:10}) + T(540,1490,60,"TO TRY FIRST",{w:800,ls:9}) + T(540,1580,34,"BEGINNER'S GUIDE",{c:P.deep,ls:14})),
+   vo:"(silent)", ost:'Tall "CLAUDE" behind you · ribbon "New to Claude?" · "3 THINGS TO TRY FIRST" · "BEGINNER\'S GUIDE"',
+   fx:"Hold, then zoom-blur out · soft bass hit · music silent",
+   prompt:"Illustrated presenter (you) facing camera, warm smile, chest-up, centred, garden of green arches and a sun disc behind, lots of empty off-white space at the top for the title. + img-simple-days" },
+ { n:"1", t:"0:00.3 – 0:11", d:"10.7 s", name:"Hook", src:'<a href="https://www.pexels.com/photo/confused-man-looking-at-the-laptop-screen-6517090/">Pexels: confused man looking at the laptop screen</a> (the "confused viewer"), plus your photo for the presenter.',
+   svg: frame(garden(830,300) + card(140,330,800,330) + circ(230,430,46,P.sage) + `<rect x="300" y="405" width="220" height="22" rx="11" fill="#D9D2C2"/>`
+     + T(170,540,46,"I am so confused…",{a:"start",w:400,ls:1}) + T(170,610,46,"Someone explain",{a:"start",w:400,ls:1}) + circ(880,380,22,P.red)
+     + presenter(540,1820,1,"think") + label(760,"SOMEONE COMMENTED…",P.deep)),
+   vo:"Someone commented: I'm so confused, someone explain. If you've ever opened Claude and thought, okay, what do I actually do with this, this video is for you.",
+   ost:'Comment card "I am so confused… Someone explain" (name blurred) · caption "Someone commented…"',
+   fx:"Card slides up and scales in · word-by-word captions · slow push-in · notification ping, soft whoosh · soft pad intro",
+   prompt:"Illustrated presenter (you) looking up thoughtfully, hand at chin, lower half of frame; upper half empty paper for the comment card. + img-simple-days" },
+ { n:"2", t:"0:11 – 0:17", d:"6 s", name:"The problem", src:'<a href="https://unsplash.com/photos/man-holding-head-in-frustration-at-desk-with-laptop-bu5LEzvtAKY">Unsplash: man holding head in frustration at desk with laptop</a> (Vitaly Gariev).',
+   svg: frame(label(250,"THE PROBLEM") + title(340,"YOU OPEN CLAUDE…",56) + title(420,"THEN WHAT?",56)
+     + card(120,560,840,520) + `<rect x="170" y="960" width="740" height="80" rx="40" fill="#EEE8DB"/>` + T(210,1015,40,"hello",{a:"start",w:400,ls:1}) + `<rect x="310" y="982" width="6" height="44" fill="${P.ink}"/>`
+     + arch(-60,1500,280,500,P.sage,.7) + half(900,1920,260,P.deep) + presenter(560,1900,.85,"shrug")),
+   vo:"Here's the problem: most people open Claude, type hello, and stare at a blank screen.",
+   ost:'THE PROBLEM · "You open Claude… then what?"',
+   fx:'Empty chat box; "hello" types in; cursor blinks; slight zoom · 5 key clicks, pause, low bass drop · music cuts 0.5 s on "blank screen"',
+   prompt:"Redraw the person in the photo (head in hands at a laptop) in the lower third, calm sparse garden at the edges; centre of the frame empty paper for the chat box. + img-photo-to-simple-days" },
+ { n:"3", t:"0:17 – 0:24", d:"7 s", name:"Open loop", src:'None: background plate drawn from words only.',
+   svg: frame(garden(200,280,0) + title(470,"IN THE NEXT MINUTE",52)
+     + [["1","What Claude is",P.sage],["2","What it isn't",P.skin],["3","Three things to try",P.blue]].map(([k,txt,c],i)=> card(150,600+i*230,780,180,P.card)+circ(250,690+i*230,56,c)+T(250,708+i*230,50,k,{w:600,ls:0})+T(340,708+i*230,46,txt,{a:"start",w:400,ls:1})).join("")),
+   vo:"In the next minute: what Claude is, what it isn't, and three things to try first.",
+   ost:"Three stacked cards: What Claude is · What it isn't · Three things to try",
+   fx:"Cards pop in one by one as spoken · pop ×3, rising pitch · beat drops in",
+   prompt:"Background plate only: sun disc top-left, green arches and leaf sprigs along the bottom, wide empty paper in the middle. No people. + img-simple-days" },
+ { n:"4", t:"0:24 – 0:36", d:"12 s", name:"What it is", src:'None: background plate drawn from words only.',
+   svg: frame(garden(940,170,0) + title(330,"AN ASSISTANT",60) + title(410,"NOT A SEARCH ENGINE",44)
+     + [["Read",P.sage],["Write",P.skin],["Reason",P.sun],["Code",P.blue]].map(([w,c],i)=>{const x=150+(i%2)*410,y=520+Math.floor(i/2)*300;return card(x,y,370,250,c)+T(x+185,y+150,48,w.toUpperCase(),{w:600,ls:6});}).join("")
+     + circ(330,1260,60,"none") + `<circle cx="300" cy="1240" r="55" fill="none" stroke="${P.ink}" stroke-width="14"/><path d="M340 1280L390 1330" stroke="${P.ink}" stroke-width="16" stroke-linecap="round"/><path d="M220 1330L420 1150" stroke="${P.red}" stroke-width="16" stroke-linecap="round"/>`
+     + `<path d="M480 1250H640" stroke="${P.orange}" stroke-width="12" stroke-linecap="round"/><path d="M620 1220L660 1250L620 1280" stroke="${P.orange}" stroke-width="12" fill="none" stroke-linecap="round"/>`
+     + card(690,1180,260,140,P.deep) + T(820,1268,46,"DONE ✓",{c:"#fff",w:600,ls:4})),
+   vo:"Think of Claude as a capable assistant that can read, write, reason and code. It's not a search engine. You give it a task, and it does the task.",
+   ost:'"An assistant, not a search engine." · Read · Write · Reason · Code · "Your task → Done"',
+   fx:'Tiles pop in on each word · search icon gets a red strike · arrow wipe to Done · pop per tile, a soft "nope" buzz instead of the record scratch, chime on Done',
+   prompt:"Background plate: sun disc top-right, a low band of green arches and half-circles at the bottom, upper two-thirds empty paper. No people. + img-simple-days" },
+ { n:"5", t:"0:36 – 0:44.5", d:"8.5 s", name:"Use 1: Summarise", src:'<a href="https://www.pexels.com/photo/a-person-holding-documents-7545311/">Pexels: a person holding documents</a> (alt: <a href="https://www.pexels.com/photo/close-up-shot-of-a-person-holding-documents-7969727/">close-up of hands holding documents</a>).',
+   svg: frame(garden(180,250,0) + label(330,"USE 1") + title(420,"SUMMARISE",64) + title(495,"ANYTHING LONG",44)
+     + card(140,590,360,700) + lines(185,650,270,15,40) + `<path d="M540 940H600" stroke="${P.orange}" stroke-width="12" stroke-linecap="round"/><path d="M585 910L620 940L585 970" stroke="${P.orange}" stroke-width="12" fill="none" stroke-linecap="round"/>`
+     + card(640,740,300,400,P.card) + Array.from({length:5},(_,i)=>circ(690,810+i*70,14,P.mid)+`<rect x="720" y="${800+i*70}" width="180" height="16" rx="8" fill="#CFC8B8"/>`).join("")
+     + `<rect x="150" y="1380" width="780" height="96" rx="48" fill="${P.deep}"/>` + T(540,1442,34,"“Summarise this in 5 bullet points”",{c:"#fff",w:400,ls:1})),
+   vo:"First: summarise something long. Paste an article, a PDF or an email, and say: summarise this in five bullet points.",
+   ost:'USE 1 · "Summarise anything long." · long doc → 5 bullets · prompt chip',
+   fx:"Long page squeezes into a short card; 5 bullets tick in · impact on title, whoosh, tick ×5",
+   prompt:"Redraw the hands and documents from the photo in the lower third, garden arches behind, upper two-thirds empty paper for the cards. + img-photo-to-simple-days" },
+ { n:"6", t:"0:44.5 – 0:51", d:"6.5 s", name:"Use 2: Improve", src:'<a href="https://unsplash.com/photos/smiling-woman-writing-at-a-desk-with-a-pen-Bsro36bCSIg">Unsplash: smiling woman writing at a desk with a pen</a> (Jonathan Borba).',
+   svg: frame(garden(880,250,0) + label(330,"USE 2") + title(420,"IMPROVE",64) + title(495,"YOUR WRITING",44)
+     + card(130,600,820,330) + T(170,650,26,"BEFORE",{a:"start",c:P.grey,w:600,ls:6}) + `<rect x="165" y="690" width="740" height="140" rx="10" fill="${P.sun}" opacity=".45"/>` + lines(175,710,700,4,32,"#BDB5A3")
+     + `<path d="M170 770H900" stroke="${P.red}" stroke-width="8"/>`
+     + card(130,1000,820,300,P.deep) + T(170,1050,26,"AFTER",{a:"start",c:P.sage,w:600,ls:6}) + T(170,1150,40,"We're moving the meeting",{a:"start",c:"#fff",w:400,ls:1}) + T(170,1210,40,"to next week.",{a:"start",c:"#fff",w:400,ls:1})),
+   vo:"Second: improve your writing. Paste something you wrote and say: make this clearer and more concise.",
+   ost:'USE 2 · "Improve your writing." · BEFORE (wordy, struck through) → AFTER',
+   fx:"Highlighter sweep, then strike-through · AFTER card slides in · marker swipe, ding",
+   prompt:"Redraw the woman writing at her desk from the photo in the lower third, leaf sprigs at both sides, centre and top empty paper for the before/after cards. + img-photo-to-simple-days" },
+ { n:"7", t:"0:51 – 0:57", d:"6 s", name:"Use 3: Explain", src:'<a href="https://www.pexels.com/photo/smiling-woman-sitting-in-an-office-and-waving-to-a-laptop-screen-12912121/">Pexels: smiling woman at a laptop</a>: the "now it makes sense" moment.',
+   svg: frame(garden(200,250,0) + label(330,"USE 3") + title(420,"EXPLAIN",64) + title(495,"ANYTHING CONFUSING",40)
+     + card(140,600,640,170,"#E7E1D3") + T(180,680,30,"TypeError: cannot read",{a:"start",w:400,ls:0,extra:'font-family="monospace"'}) + T(180,730,30,"properties of undefined",{a:"start",w:400,ls:0,extra:'font-family="monospace"'})
+     + card(300,830,640,260,P.blue) + T(340,920,38,"Your code tried to use",{a:"start",w:400,ls:0}) + T(340,975,38,"something that isn't",{a:"start",w:400,ls:0}) + T(340,1030,38,"there yet.",{a:"start",w:400,ls:0})),
+   vo:"Third: explain something confusing. Paste anything technical and say: explain this like I'm fifteen.",
+   ost:'USE 3 · "Explain anything confusing." · tech error → simple answer',
+   fx:"Bubbles pop in like a messaging app · the tech text smooths into the simple answer (paper fold, not glitch) · send swoosh, receive pop",
+   prompt:"Redraw the smiling woman at her laptop from the photo in the lower third, arches and half-circles behind, middle empty paper for the chat bubbles. + img-photo-to-simple-days" },
+ { n:"8", t:"0:57 – 1:03", d:"6 s", name:"The structure", src:'None: background plate drawn from words only.',
+   svg: frame(garden(540,260,0) + title(470,"ONE PROMPT",60) + title(550,"FOR ALMOST EVERYTHING",40)
+     + [["ROLE",P.sage],["TASK",P.skin],["FORMAT",P.blue]].map(([w,c],i)=>card(190,660+i*250,700,190,c)+T(540,780+i*250,72,w,{w:800,ls:14})).join("")
+     + T(540,925,60,"+",{w:300,ls:0}) + T(540,1175,60,"+",{w:300,ls:0})),
+   vo:"Now, one prompt structure that works for almost everything: role, plus task, plus format.",
+   ost:'"One prompt for almost everything." · ROLE + TASK + FORMAT',
+   fx:"Each block drops in on its word with a soft bounce · 3 punchy hits, rising pitch · biggest build, drop on \"format\"",
+   prompt:"Background plate: centred sun disc at the top, symmetric green arches at the bottom, wide empty paper. No people. + img-simple-days" },
+ { n:"9", t:"1:03 – 1:12", d:"9 s", name:"Example", src:'None: background plate drawn from words only.',
+   svg: frame(garden(860,250,0) + label(320,"EXAMPLE",P.grey)
+     + card(110,380,860,500) + `<rect x="150" y="430" width="560" height="60" rx="10" fill="${P.sage}" opacity=".6"/>` + T(170,472,34,"You are an expert marketer.",{a:"start",w:400,ls:0})
+     + `<rect x="150" y="520" width="780" height="130" rx="10" fill="${P.skin}" opacity=".6"/>` + T(170,570,34,"Write 5 subject lines for our",{a:"start",w:400,ls:0}) + T(170,620,34,"product launch email.",{a:"start",w:400,ls:0})
+     + `<rect x="150" y="680" width="560" height="60" rx="10" fill="${P.blue}" opacity=".7"/>` + T(170,722,34,"Keep each under 10 words.",{a:"start",w:400,ls:0})
+     + card(110,940,860,470,P.card) + Array.from({length:5},(_,i)=>circ(170,1010+i*82,14,P.orange)+`<rect x="205" y="${1000+i*82}" width="${[600,520,660,480,560][i]}" height="18" rx="9" fill="#CFC8B8"/>`).join("")
+     + T(540,1480,26,"ILLUSTRATIVE",{c:P.grey,w:600,ls:8})),
+   vo:"For example: you are an expert marketer. Write five subject lines for our product launch email. Keep each under ten words.",
+   ost:"Prompt with Role / Task / Format highlighted → 5 subject lines appear · tag ILLUSTRATIVE",
+   fx:"Highlight sweep on each part as spoken · lines type out one by one · swipe ×3, typing, tick ×5",
+   prompt:"Background plate: sun disc top-right, soft leaf sprigs at the edges, low arches; mostly empty paper. No people. + img-simple-days" },
+ { n:"10", t:"1:12 – 1:21", d:"9 s", name:"Call to action", src:'<b>Your own photo</b>, waving (stand-in reference for the pose: <a href="https://www.pexels.com/photo/man-with-eyeglasses-smiling-while-waving-a-hand-6937809/">Pexels: man with eyeglasses waving</a>).',
+   svg: frame(garden(820,300) + title(330,"WHICH ONE",60) + title(410,"SURPRISED YOU?",60)
+     + [["Summarise",P.sage],["Improve writing",P.skin],["Explain like I'm 15",P.blue]].map(([w,c],i)=>`<rect x="170" y="${510+i*130}" width="740" height="100" rx="50" fill="${c}"/>`+T(540,575+i*130,38,w,{w:600,ls:2})).join("")
+     + `<rect x="330" y="920" width="420" height="100" rx="50" fill="${P.orange}"/>` + T(540,985,40,"+ FOLLOW",{c:"#fff",w:800,ls:8})
+     + presenter(540,1820,.95,"wave")),
+   vo:"Try one of these three right now, and tell me which one surprised you most. Follow Think with Claude for more.",
+   ost:'"Which one surprised you?" · 3 buttons · + Follow',
+   fx:"Buttons bounce in · comment icon pulse · Follow glows · pop ×3, notification ping, outro sting · music swells and resolves",
+   prompt:"Illustrated presenter (you) waving, smiling, lower half, garden arches and sun behind; upper half empty paper for the buttons. + img-simple-days" },
+];
+
+document.getElementById("scenes").innerHTML = S.map((s) => `<section class="scene">
+  ${s.svg}
+  <div><div class="num">Scene ${s.n} · ${s.t} · ${s.d}</div><h3>${s.name}</h3>
+  <dl><dt>Voiceover</dt><dd class="vo">${s.vo}</dd><dt>On screen</dt><dd>${s.ost}</dd><dt>Motion · sound</dt><dd>${s.fx}</dd><dt>Source photo</dt><dd>${s.src}</dd><dt>Flow prompt</dt><dd class="prompt">${s.prompt}</dd></dl></div>
+</section>`).join("");
+</script>
+</body>
+</html>
