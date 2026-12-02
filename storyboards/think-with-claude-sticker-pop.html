@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Think with Claude Sticker Pop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF6EA;--ink:#2B2233;--dim:#6E6473;--line:#F1DCC8;--card:#FFFFFF;--coral:#FB5D68;--yellow:#FCD524;--purple:#B84DE0;--blue:#5BABD1;--orange:#F57C3C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#221A26;--ink:#F6EEF7;--dim:#B9AEBD;--line:#3B3040;--card:#2D2432}}
+:root[data-theme="dark"]{--bg:#221A26;--ink:#F6EEF7;--dim:#B9AEBD;--line:#3B3040;--card:#2D2432}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding:28px 16px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(30px,5vw,46px);color:var(--purple);letter-spacing:.02em;-webkit-text-stroke:0}
+h2{font-family:"Lilita One",sans-serif;font-weight:400;font-size:22px;margin:34px 0 12px;color:var(--coral);letter-spacing:.03em}
+.sub{color:var(--dim);font-weight:600}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:18px}
+.meta div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.meta b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);font-weight:600}
+.sw i{width:22px;height:22px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:10px 14px;border-radius:8px;margin-top:12px}
+.scene{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:22px;padding:22px 0;border-top:2px dashed var(--line)}
+.scene svg{width:100%;height:auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:block}
+.num{font-size:13px;letter-spacing:.14em;color:var(--coral);font-weight:800;text-transform:uppercase}
+.scene h3{font-family:"Lilita One",sans-serif;font-weight:400;font-size:28px;color:var(--purple);margin:2px 0 10px}
+dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px}
+dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:800;padding-top:2px}
+dd{overflow-wrap:anywhere}
+dd a{color:var(--purple);font-weight:600}
+.vo{font-size:17px}
+.prompt{font-size:14px;color:var(--dim);background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:8px 10px}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr)}.scene svg{max-width:300px;margin:0 auto}dl{grid-template-columns:minmax(0,1fr)}dt{padding-top:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Think with Claude</h1>
+  <div class="sub">What Is Claude? · Beginner's Short · storyboard in the "Sticker Pop" style</div>
+
+  <div class="meta">
+    <div><b>Format</b>YouTube Shorts / Reels · 9:16 · 1080×1920 · 30 fps</div>
+    <div><b>Length</b>about 1:21 (194 words)</div>
+    <div><b>Voice</b>your cloned voice, energetic trainer tone</div>
+    <div><b>Pictures</b>real photos cut out as white-outlined stickers (Flow, free)</div>
+    <div><b>Words on screen</b>added in the edit, never drawn by the AI</div>
+    <div><b>Type</b>chunky rounded display (e.g. Lilita One), purple with a white outline</div>
+  </div>
+  <h2>Palette (sampled from your reference)</h2>
+  <div class="swatches" id="sw"></div>
+  <p class="note">This style is loud and playful, so the original script's energetic effects (pops, punchy hits, screen shake, the beat drop) fit it well and are kept. These frames are drawn previews of layout and colour. In the real video every person is a <b>real photo</b> cut out with a white sticker edge.</p>
+
+  <h2>How each picture is made</h2>
+  <div class="meta">
+    <div><b>1 · Find</b>A real photo for the moment: free-licence Unsplash or Pexels (never Unsplash+), or your own photo for every presenter shot.</div>
+    <div><b>2 · Stick</b>Flow (Nano Banana, free) with the photo as reference and the <i>img-photo-to-sticker-pop</i> preset: same person, cut out, white edge, coral grid and yellow waves.</div>
+    <div><b>3 · Plates</b>Scenes with no people use <i>img-sticker-pop</i> from words only.</div>
+    <div><b>4 · Edit</b>Big outlined words, cards and buttons go on top in the edit, so every word is spelt right.</div>
+  </div>
+
+  <h2>Frames</h2>
+  <div id="scenes"></div>
+</div>
+
+<script>
+const P = { coral:"#FB5D68", grid:"#FF8790", yellow:"#F9E172", gold:"#FCD524", purple:"#B84DE0", blue:"#5BABD1", orange:"#F57C3C", cream:"#FCEED2", pink:"#F96572", ink:"#2B2233", white:"#FFFFFF", skin:"#F2B48C", hair:"#2F2A26", green:"#4CC38A" };
+document.getElementById("sw").innerHTML = [["Coral","coral"],["Sunny yellow","yellow"],["Gold","gold"],["Purple","purple"],["Sky blue","blue"],["Orange","orange"],["Cream","cream"]]
+  .map(([n,k]) => `<span class="sw"><i style="background:${P[k]}"></i>${n} ${P[k]}</span>`).join("");
+
+/* ---------- drawing kit ---------- */
+const grid = () => { let g=""; for (let x=0;x<=1080;x+=60) g+=`<path d="M${x} 0V1920" stroke="${P.grid}" stroke-width="3"/>`; for (let y=0;y<=1920;y+=60) g+=`<path d="M0 ${y}H1080" stroke="${P.grid}" stroke-width="3"/>`; return g; };
+// Sweeping yellow waves coming in from the right (or left when flip).
+const waves = (flip=false, top=0) => { let g=""; for (let i=0;i<5;i++){ const y=top+i*380; g+=`<path d="M1080 ${y}C820 ${y+40} 760 ${y+160} 520 ${y+150}S260 ${y+260} 300 ${y+330}C520 ${y+330} 780 ${y+260} 1080 ${y+300}Z" fill="${i%2?P.gold:P.yellow}"/>`; }
+  return flip ? `<g transform="translate(1080 0) scale(-1 1)">${g}</g>` : g; };
+const star = (x,y,s=1,c=P.white) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -30Q4 -4 30 0Q4 4 0 30Q-4 4 -30 0Q-4 -4 0 -30Z" fill="${c}"/>`;
+const stars = () => star(90,260,1.1)+star(980,1500,.8)+star(140,1650,.7)+star(900,180,.6)+star(60,1100,.6);
+const sticker = (inner) => `<g filter="url(#stk)">${inner}</g>`;
+const card = (x,y,w,h,c=P.white,r=30) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+// Purple chunky words with a white outline, the post's signature type.
+const W = (x,y,s,txt,o={}) => `<text x="${x}" y="${y}" font-family="'Lilita One',sans-serif" font-size="${s}" fill="${o.c??P.purple}" stroke="${o.st??P.white}" stroke-width="${o.sw??s*0.09}" paint-order="stroke" stroke-linejoin="round" text-anchor="${o.a??"middle"}" ${o.rot?`transform="rotate(${o.rot} ${x} ${y})"`:""}>${txt}</text>`;
+const B = (x,y,s,txt,o={}) => `<text x="${x}" y="${y}" font-family="Nunito,sans-serif" font-weight="${o.w??700}" font-size="${s}" fill="${o.c??P.ink}" text-anchor="${o.a??"start"}">${txt}</text>`;
+const lines = (x,y,w,n,gap=34,c="#E4DCE6",widths) => Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*gap}" width="${(widths?.[i]??(i===n-1?0.6:1))*w}" height="14" rx="7" fill="${c}"/>`).join("");
+const footer = () => B(540,1880,30,"thinkwithclaude.com",{c:P.white,w:700,a:"middle"});
+
+// Presenter stand-in: the real video uses a cut-out PHOTO of you; this flat figure only marks pose and placement.
+function person(cx, base, s=1, pose="talk", shirt=P.blue){
+  let b = `<path d="M-250 0L-215 -300Q-150 -390 0 -400Q150 -390 215 -300L250 0Z" fill="${shirt}"/>`;
+  b += `<rect x="-48" y="-470" width="96" height="90" fill="${P.skin}"/>`;
+  b += `<path d="M-120 -600Q-125 -760 0 -770Q125 -760 120 -600Q118 -480 0 -455Q-118 -480 -120 -600Z" fill="${P.skin}"/>`;
+  b += `<path d="M-128 -620Q-140 -800 10 -805Q150 -800 132 -640Q100 -720 20 -715Q-60 -740 -128 -620Z" fill="${P.hair}"/>`;
+  b += `<circle cx="-50" cy="-610" r="11" fill="${P.ink}"/><circle cx="50" cy="-610" r="11" fill="${P.ink}"/>`;
+  b += pose==="confused" ? `<path d="M-30 -520Q0 -540 30 -520" stroke="${P.ink}" stroke-width="8" fill="none" stroke-linecap="round"/>` : `<path d="M-40 -535Q0 -495 40 -535" stroke="${P.ink}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  if (pose==="wave") b += `<path d="M190 -280L300 -620L360 -610L270 -250Z" fill="${shirt}"/><path d="M290 -700Q330 -720 370 -690L380 -620L300 -610Z" fill="${P.skin}"/>`;
+  if (pose==="point") b += `<path d="M190 -280L330 -560L380 -540L260 -250Z" fill="${shirt}"/><circle cx="360" cy="-575" r="38" fill="${P.skin}"/>`;
+  if (pose==="confused") b += `<path d="M-200 -300L-150 -700L-90 -690L-140 -280Z" fill="${shirt}"/><circle cx="-115" cy="-720" r="40" fill="${P.skin}"/>` + `<text x="170" y="-700" font-family="'Lilita One'" font-size="130" fill="${P.gold}" stroke="#fff" stroke-width="10" paint-order="stroke">?</text>`;
+  if (pose==="shrug") b += `<path d="M-230 -300L-380 -380L-350 -430L-200 -360Z" fill="${shirt}"/><path d="M230 -300L380 -380L350 -430L200 -360Z" fill="${shirt}"/><circle cx="-380" cy="-420" r="36" fill="${P.skin}"/><circle cx="380" cy="-420" r="36" fill="${P.skin}"/>`;
+  if (pose==="sip") b += `<path d="M-160 -280L-60 -520L0 -500L-100 -260Z" fill="${shirt}"/><rect x="-40" y="-600" width="90" height="130" rx="14" fill="${P.cream}"/><rect x="0" y="-680" width="12" height="100" fill="${P.coral}"/>`;
+  return sticker(`<g transform="translate(${cx} ${base}) scale(${s})">${b}</g>`);
+}
+
+const frame = (inner, flip=false) => `<svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs><filter id="stk" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="14" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="o"/><feDropShadow in="o" dx="0" dy="10" stdDeviation="10" flood-opacity=".25" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="1080" height="1920" fill="${P.coral}"/>${grid()}${waves(flip)}${stars()}${inner}${footer()}</svg>`;
+
+/* ---------- scenes ---------- */
+const S = [
+ { n:"0", t:"0:00 – 0:00.3", d:"0.3 s", name:"Thumbnail",
+   svg: frame(W(540,560,250,"CLAUDE",{c:P.gold,sw:24}) + person(300,1820,1.0,"point") + sticker(card(480,160,560,110,P.purple,55)) + W(760,236,58,"NEW TO CLAUDE?",{c:P.white,st:P.purple,sw:0})
+     + W(790,800,110,"3 THINGS",{rot:-4}) + W(790,930,92,"TO TRY",{rot:-4}) + W(790,1060,92,"FIRST!",{rot:-4}) + W(790,1160,40,"BEGINNER'S GUIDE",{c:P.ink,sw:8})),
+   vo:"(silent)", ost:'Big "CLAUDE" behind you · purple pill "New to Claude?" · "3 THINGS TO TRY FIRST!" · "BEGINNER\'S GUIDE"',
+   fx:"Hold, then zoom-blur out · bass hit · music silent",
+   src:'<b>Your own photo</b>, pointing at the words (pose reference: <a href="https://www.pexels.com/photo/man-with-eyeglasses-smiling-while-waving-a-hand-6937809/">Pexels: man with eyeglasses</a>).',
+   prompt:"You, cut out as a white-edged sticker on the left, pointing right; coral grid, yellow waves on the right, empty space top and right for words. + img-photo-to-sticker-pop" },
+ { n:"1", t:"0:00.3 – 0:11", d:"10.7 s", name:"Hook",
+   svg: frame(person(380,1780,1.05,"confused") + sticker(card(120,240,840,330)) + `<circle cx="210" cy="330" r="46" fill="${P.blue}"/><rect x="280" y="305" width="220" height="24" rx="12" fill="#E4DCE6"/>`
+     + B(160,450,50,"I am so confused…",{w:800}) + B(160,520,50,"Someone explain",{w:800}) + `<circle cx="900" cy="290" r="26" fill="${P.coral}"/>` + W(760,720,64,"SOMEONE",{rot:-5}) + W(760,800,64,"COMMENTED…",{rot:-5})),
+   vo:"Someone commented: I'm so confused, someone explain. If you've ever opened Claude and thought, okay, what do I actually do with this, this video is for you.",
+   ost:'Comment card "I am so confused… Someone explain" (name blurred) · "Someone commented…"',
+   fx:"Card slides up and scales in · word-by-word captions · slow push-in · notification ping, whoosh, tick per line · soft pad intro",
+   src:'<a href="https://www.pexels.com/photo/confused-man-looking-at-the-laptop-screen-6517090/">Pexels: confused man looking at the laptop screen</a>.',
+   prompt:"The confused man from the photo, cut out as a white-edged sticker, lower left; coral grid, yellow waves right, top third empty. + img-photo-to-sticker-pop" },
+ { n:"2", t:"0:11 – 0:17", d:"6 s", name:"The problem",
+   svg: frame(W(540,300,72,"THE PROBLEM",{c:P.gold,sw:12}) + W(540,400,64,"YOU OPEN CLAUDE…") + W(540,480,64,"THEN WHAT?")
+     + sticker(card(120,560,840,480)) + `<rect x="170" y="930" width="740" height="80" rx="40" fill="#F3EEF5"/>` + B(210,985,42,"hello",{w:600}) + `<rect x="320" y="950" width="7" height="46" fill="${P.ink}"/>`
+     + person(540,1830,.8,"shrug")),
+   vo:"Here's the problem: most people open Claude, type hello, and stare at a blank screen.",
+   ost:'THE PROBLEM · "You open Claude… then what?"',
+   fx:'Empty chat box; "hello" types in; cursor blinks; slight zoom · 5 key clicks, pause, low bass drop · music cuts 0.5 s on "blank screen"',
+   src:'<a href="https://unsplash.com/photos/man-holding-head-in-frustration-at-desk-with-laptop-bu5LEzvtAKY">Unsplash: man holding head in frustration at desk with laptop</a> (Vitaly Gariev).',
+   prompt:"The frustrated man from the photo, cut out as a white-edged sticker, bottom centre; coral grid, yellow waves; the middle of the frame empty. + img-photo-to-sticker-pop" },
+ { n:"3", t:"0:17 – 0:24", d:"7 s", name:"Open loop",
+   svg: frame(W(540,380,70,"IN THE NEXT",{rot:-3}) + W(540,470,86,"MINUTE…",{rot:-3,c:P.gold,sw:12})
+     + [["1","What Claude is",P.purple],["2","What it isn't",P.orange],["3","3 things to try",P.blue]].map(([k,txt,c],i)=> sticker(card(140,600+i*250,800,190)) + `<circle cx="250" cy="${695+i*250}" r="62" fill="${c}"/>` + W(250,722+i*250,72,k,{c:P.white,sw:0}) + B(350,712+i*250,50,txt,{w:800})).join(""), true),
+   vo:"In the next minute: what Claude is, what it isn't, and three things to try first.",
+   ost:"Three stacked sticker cards: What Claude is · What it isn't · 3 things to try",
+   fx:"Cards pop in one by one with a little wobble · pop ×3, rising pitch · beat drops in",
+   src:"None: background plate from words only.",
+   prompt:"Background plate only: coral grid, yellow waves sweeping in from the left, sparkle stars, big empty centre. No people. + img-sticker-pop" },
+ { n:"4", t:"0:24 – 0:36", d:"12 s", name:"What it is",
+   svg: frame(W(540,320,84,"AN ASSISTANT",{rot:-3}) + W(540,420,58,"NOT A SEARCH ENGINE!",{c:P.gold,sw:10,rot:-3})
+     + [["READ",P.purple],["WRITE",P.orange],["REASON",P.blue],["CODE",P.green]].map(([w,c],i)=>{const x=140+(i%2)*420,y=520+Math.floor(i/2)*300;return sticker(card(x,y,380,250,c))+W(x+190,y+160,66,w,{c:P.white,sw:0});}).join("")
+     + sticker(`<circle cx="290" cy="1250" r="80" fill="#fff"/>`) + `<circle cx="280" cy="1240" r="45" fill="none" stroke="${P.ink}" stroke-width="14"/><path d="M312 1272L350 1310" stroke="${P.ink}" stroke-width="16" stroke-linecap="round"/><path d="M200 1330L380 1160" stroke="${P.coral}" stroke-width="18" stroke-linecap="round"/>`
+     + W(540,1280,90,"→",{c:P.white,st:P.purple,sw:10}) + sticker(card(650,1180,300,150,P.purple)) + W(800,1282,70,"DONE!",{c:P.white,sw:0})),
+   vo:"Think of Claude as a capable assistant that can read, write, reason and code. It's not a search engine. You give it a task, and it does the task.",
+   ost:'"An assistant, not a search engine!" · READ · WRITE · REASON · CODE · "Your task → DONE!"',
+   fx:'Tiles slap in on each word · search icon gets a coral strike · arrow wipe to DONE · pop per tile, record-scratch on "not a search engine", success chime',
+   src:"None: background plate from words only.",
+   prompt:"Background plate: coral grid, yellow waves from the right, sparkle stars, lots of empty space. No people. + img-sticker-pop" },
+ { n:"5", t:"0:36 – 0:44.5", d:"8.5 s", name:"Use 1: Summarise",
+   svg: frame(sticker(card(80,170,230,90,P.gold,45)) + W(195,235,52,"USE 1",{c:P.ink,sw:0}) + W(540,390,96,"SUMMARISE",{rot:-3}) + W(540,480,62,"ANYTHING LONG",{rot:-3,c:P.gold,sw:10})
+     + sticker(card(120,580,380,720)) + lines(160,640,300,16,40) + W(560,960,90,"→",{c:P.white,st:P.purple,sw:10})
+     + sticker(card(620,720,330,420)) + Array.from({length:5},(_,i)=>`<circle cx="670" cy="${790+i*72}" r="16" fill="${P.purple}"/><rect x="700" y="${780+i*72}" width="200" height="18" rx="9" fill="#E4DCE6"/>`).join("")
+     + sticker(card(110,1400,860,110,P.purple,55)) + B(540,1470,36,"“Summarise this in 5 bullet points”",{c:P.white,a:"middle",w:800}), true),
+   vo:"First: summarise something long. Paste an article, a PDF or an email, and say: summarise this in five bullet points.",
+   ost:'USE 1 · "Summarise anything long." · long doc → 5 bullets · prompt chip',
+   fx:"Long page squashes into a short card with a boing · 5 bullets tick in · impact, whoosh, tick ×5",
+   src:'<a href="https://www.pexels.com/photo/a-person-holding-documents-7545311/">Pexels: a person holding documents</a>.',
+   prompt:"The hands and papers from the photo, cut out as a white-edged sticker, lower left; coral grid, yellow waves from the left, upper area empty. + img-photo-to-sticker-pop" },
+ { n:"6", t:"0:44.5 – 0:51", d:"6.5 s", name:"Use 2: Improve",
+   svg: frame(sticker(card(80,170,230,90,P.gold,45)) + W(195,235,52,"USE 2",{c:P.ink,sw:0}) + W(540,390,96,"IMPROVE",{rot:-3}) + W(540,480,62,"YOUR WRITING",{rot:-3,c:P.gold,sw:10})
+     + sticker(card(120,590,840,330)) + B(160,650,28,"BEFORE",{c:"#9A8FA0",w:800}) + `<rect x="155" y="685" width="760" height="150" rx="12" fill="${P.yellow}" opacity=".7"/>` + lines(170,705,700,4,34,"#CBBFCF") + `<path d="M160 770H910" stroke="${P.coral}" stroke-width="10"/>`
+     + sticker(card(120,990,840,300,P.purple)) + B(160,1050,28,"AFTER",{c:P.yellow,w:800}) + B(160,1150,46,"We're moving the meeting",{c:P.white,w:800}) + B(160,1215,46,"to next week.",{c:P.white,w:800})),
+   vo:"Second: improve your writing. Paste something you wrote and say: make this clearer and more concise.",
+   ost:'USE 2 · "Improve your writing." · BEFORE (wordy, struck through) → AFTER',
+   fx:"Highlighter sweep, strike-through · AFTER card slaps in · marker swipe, ding",
+   src:'<a href="https://unsplash.com/photos/smiling-woman-writing-at-a-desk-with-a-pen-Bsro36bCSIg">Unsplash: smiling woman writing at a desk with a pen</a> (Jonathan Borba).',
+   prompt:"The woman writing from the photo, cut out as a white-edged sticker, bottom right corner; coral grid, yellow waves; upper two-thirds empty. + img-photo-to-sticker-pop" },
+ { n:"7", t:"0:51 – 0:57", d:"6 s", name:"Use 3: Explain",
+   svg: frame(sticker(card(80,170,230,90,P.gold,45)) + W(195,235,52,"USE 3",{c:P.ink,sw:0}) + W(540,390,96,"EXPLAIN",{rot:-3}) + W(540,480,56,"ANYTHING CONFUSING",{rot:-3,c:P.gold,sw:10})
+     + sticker(card(120,600,660,180,"#EDE6F0")) + B(160,680,32,"TypeError: cannot read",{w:600}) + B(160,730,32,"properties of undefined",{w:600})
+     + sticker(card(300,840,660,280,P.blue)) + B(340,930,42,"Your code tried to use",{c:P.white,w:800}) + B(340,990,42,"something that isn't",{c:P.white,w:800}) + B(340,1050,42,"there yet.",{c:P.white,w:800}), true),
+   vo:"Third: explain something confusing. Paste anything technical and say: explain this like I'm fifteen.",
+   ost:'USE 3 · "Explain anything confusing." · tech error → simple answer',
+   fx:"Bubbles pop in like a messaging app · glitch on the tech text, which smooths into the simple answer · send swoosh, receive pop",
+   src:'<a href="https://www.pexels.com/photo/smiling-woman-sitting-in-an-office-and-waving-to-a-laptop-screen-12912121/">Pexels: smiling woman at a laptop</a>: the "now it makes sense" moment.',
+   prompt:"The smiling woman at the laptop from the photo, cut out as a white-edged sticker, bottom left; coral grid, yellow waves from the left; middle empty. + img-photo-to-sticker-pop" },
+ { n:"8", t:"0:57 – 1:03", d:"6 s", name:"The structure",
+   svg: frame(W(540,380,86,"ONE PROMPT",{rot:-3}) + W(540,470,52,"FOR ALMOST EVERYTHING",{rot:-3,c:P.gold,sw:10})
+     + [["ROLE",P.purple],["TASK",P.orange],["FORMAT",P.blue]].map(([w,c],i)=>sticker(card(180,600+i*260,720,200,c))+W(540,735+i*260,100,w,{c:P.white,sw:0})).join("")
+     + W(540,840,90,"+",{c:P.gold,sw:10}) + W(540,1100,90,"+",{c:P.gold,sw:10})),
+   vo:"Now, one prompt structure that works for almost everything: role, plus task, plus format.",
+   ost:'"One prompt for almost everything." · ROLE + TASK + FORMAT',
+   fx:"Each block slams in on its word with a screen shake · 3 punchy hits, rising pitch · biggest build, drop on \"format\"",
+   src:"None: background plate from words only.",
+   prompt:"Background plate: coral grid, yellow waves from the right, extra sparkle stars, big empty centre. No people. + img-sticker-pop" },
+ { n:"9", t:"1:03 – 1:12", d:"9 s", name:"Example",
+   svg: frame(W(540,290,80,"FOR EXAMPLE…",{rot:-3})
+     + sticker(card(100,380,880,520)) + `<rect x="140" y="430" width="580" height="64" rx="12" fill="${P.purple}" opacity=".25"/>` + B(160,475,36,"You are an expert marketer.",{w:800})
+     + `<rect x="140" y="525" width="800" height="135" rx="12" fill="${P.orange}" opacity=".25"/>` + B(160,578,36,"Write 5 subject lines for our",{w:800}) + B(160,630,36,"product launch email.",{w:800})
+     + `<rect x="140" y="690" width="580" height="64" rx="12" fill="${P.blue}" opacity=".3"/>` + B(160,735,36,"Keep each under 10 words.",{w:800})
+     + sticker(card(100,960,880,480)) + Array.from({length:5},(_,i)=>`<circle cx="160" cy="${1035+i*82}" r="16" fill="${P.coral}"/><rect x="195" y="${1025+i*82}" width="${[600,520,660,480,560][i]}" height="20" rx="10" fill="#E4DCE6"/>`).join("")
+     + W(540,1520,34,"ILLUSTRATIVE",{c:P.white,st:P.ink,sw:6}), true),
+   vo:"For example: you are an expert marketer. Write five subject lines for our product launch email. Keep each under ten words.",
+   ost:"Prompt with Role / Task / Format highlighted → 5 subject lines · tag ILLUSTRATIVE",
+   fx:"Highlight sweep on each part as spoken · lines type out one by one · swipe ×3, typing, tick ×5",
+   src:"None: background plate from words only.",
+   prompt:"Background plate: coral grid, yellow waves from the left, sparkle stars, mostly empty. No people. + img-sticker-pop" },
+ { n:"10", t:"1:12 – 1:21", d:"9 s", name:"Call to action",
+   svg: frame(W(540,300,90,"WHICH ONE",{rot:-3}) + W(540,400,90,"SURPRISED YOU?",{rot:-3,c:P.gold,sw:12})
+     + [["Summarise",P.purple],["Improve writing",P.orange],["Explain like I'm 15",P.blue]].map(([w,c],i)=>sticker(card(160,500+i*140,760,110,c,55))+B(540,572+i*140,44,w,{c:P.white,a:"middle",w:800})).join("")
+     + sticker(card(330,940,420,110,P.gold,55)) + W(540,1018,60,"+ FOLLOW",{c:P.ink,sw:0})
+     + person(540,1830,.9,"wave")),
+   vo:"Try one of these three right now, and tell me which one surprised you most. Follow Think with Claude for more.",
+   ost:'"Which one surprised you?" · 3 buttons · + FOLLOW',
+   fx:"Buttons bounce in · comment icon pulse · Follow glows · pop ×3, notification ping, outro sting · music swells and resolves",
+   src:'<b>Your own photo</b>, waving (pose reference: <a href="https://www.pexels.com/photo/man-with-eyeglasses-smiling-while-waving-a-hand-6937809/">Pexels: man with eyeglasses waving</a>).',
+   prompt:"You waving and smiling, cut out as a white-edged sticker, bottom centre; coral grid, yellow waves; upper half empty for the buttons. + img-photo-to-sticker-pop" },
+];
+
+document.getElementById("scenes").innerHTML = S.map((s) => `<section class="scene">
+  ${s.svg}
+  <div><div class="num">Scene ${s.n} · ${s.t} · ${s.d}</div><h3>${s.name}</h3>
+  <dl><dt>Voiceover</dt><dd class="vo">${s.vo}</dd><dt>On screen</dt><dd>${s.ost}</dd><dt>Motion · sound</dt><dd>${s.fx}</dd><dt>Source photo</dt><dd>${s.src}</dd><dt>Flow prompt</dt><dd class="prompt">${s.prompt}</dd></dl></div>
+</section>`).join("");
+</script>
+</body>
+</html>
