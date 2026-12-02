@@ -35,7 +35,9 @@ h1 span{color:var(--tally)}
 .tally.down{background:var(--bad)}
 @keyframes blink{50%{opacity:.25}}
 .hint{margin-top:12px;padding:12px 14px;border-left:5px solid var(--warn);background:var(--ink2);border-radius:var(--r);font-size:17px}
-.cols{display:grid;gap:22px;margin-top:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}
+#galInfo,#a_out .empty{overflow-wrap:anywhere}
+#a_out img.out,#a_out video{display:block;width:100%;max-height:min(60vh,420px);object-fit:contain;background:#000;border-radius:10px}
 @media(min-width:1040px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}}
 h2{font:800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
 h2 small{font:700 14px var(--mono);color:var(--dim);letter-spacing:0}
@@ -182,6 +184,7 @@ audio{width:100%;margin-top:8px;filter:invert(1) hue-rotate(180deg)}
   <div id="hint"></div>
 
   <nav class="tabs" id="tabs">
+    <button data-tab="auto">Auto<small>script to film</small></button>
     <button data-tab="cast" class="on">Cast<small>characters</small></button>
     <button data-tab="frames">Frames<small>still images</small></button>
     <button data-tab="shots">Shots<small>video clips</small></button>
@@ -195,6 +198,33 @@ audio{width:100%;margin-top:8px;filter:invert(1) hue-rotate(180deg)}
   <div class="cols">
     <main>
       <!-- CAST -->
+      <!-- AUTO -->
+      <section class="panel" data-panel="auto">
+        <div class="step">Autopilot</div>
+        <h2>Script to film</h2>
+        <p class="lede">Paste a script and get a finished, narrated, captioned video. <b>Step 1</b> is free: a new Flow project, the character, the narration and one still per shot. Check the stills, then <b>Step 2</b> shoots the clips (this spends credits), cuts the film and adds captions. Running it again with the same title carries on where it stopped.</p>
+        <div class="card">
+          <label class="f" for="a_title">Film title</label><input type="text" id="a_title" placeholder="Morning Coffee Reel">
+          <label class="f" for="a_script">Script (the narration, word for word)</label><textarea id="a_script" style="min-height:140px" placeholder="Most people start the day rushing. But the best mornings begin slowly…"></textarea>
+          <p class="empty" id="a_fit" style="margin-top:6px"></p>
+          <label class="f" for="a_style">Look (optional)</label><input type="text" id="a_style" placeholder="flat 2D cartoon, warm morning light">
+          <div class="grid2">
+            <div><label class="f" for="a_cname">Character name (optional)</label><input type="text" id="a_cname" placeholder="Pip"></div>
+            <div><label class="f" for="a_clook">What they look like</label><input type="text" id="a_clook" placeholder="small lamplighter, yellow coat, round glasses"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="f" for="a_aspect">Frame</label><select id="a_aspect"><option value="9:16">9:16 · Reels, Shorts</option><option value="16:9">16:9 · YouTube</option></select></div>
+            <div><label class="f" for="a_res">Quality</label><select id="a_res"><option value="720p">720p · 3 credits a second</option><option value="360p">360p · 1 credit a second</option></select></div>
+          </div>
+          <div class="grid2">
+            <div><label class="f" for="a_caps">Captions</label><select id="a_caps"><option value="bold">Bold pop</option><option value="highlight">Highlight</option><option value="reveal">Word by word</option><option value="clean">Clean</option><option value="boxed">Boxed</option><option value="none">None</option></select></div>
+            <div><label class="f" for="a_max">Most credits to spend</label><input type="number" id="a_max" min="0" step="5" value="120"></div>
+          </div>
+          <div class="rowbtns"><button class="btn" id="a_prep">1 · Prepare (free)</button><button class="btn" id="a_shoot" disabled>2 · Shoot &amp; finish</button></div>
+          <div id="a_out" style="margin-top:16px"></div>
+        </div>
+      </section>
+
       <section class="panel on" data-panel="cast">
         <div class="step">Step 1</div>
         <h2>Cast</h2>
@@ -462,6 +492,7 @@ const DEFAULTS = {
   narrate: { project: "MyFilm", engine: "kokoro", kokoroVoice: "am_michael", speed: 100, geminiVoice: "Charon", text: "", style: "" },
   cut: { project: "MyFilm", music: null, voiceover: null, hold: true, clips: [] },
   captions: { video: null, style: "bold", position: "bottom", size: 100, colors: {}, text: "" },
+  auto: { title: "", script: "", style: "", cname: "", clook: "", aspect: "9:16", res: "720p", caps: "bold", max: 120 },
 };
 const S = Object.assign(structuredClone(DEFAULTS), JSON.parse(localStorage.getItem("flow-studio-v2") || "{}"));
 const save = () => localStorage.setItem("flow-studio-v2", JSON.stringify(S));
@@ -1059,8 +1090,8 @@ function estimate() {
     btn.disabled = busy || !ready.length;
   } else {
     const narrateCost = "Free";
-    $("#estNum").textContent = { cast: "Free", narrate: narrateCost, restyle: "≈ 20 credits", cut: "Free", library: "Free" }[tab] ?? "";
-    $("#estSub").textContent = { cast: "characters cost nothing", narrate: S.narrate.engine === "gemini" ? "Google AI Studio, free" : `Kokoro, on ${PLACE.computer}`, restyle: "use Restyle clip", cut: "use Assemble film", library: "downloads cost nothing" }[tab] ?? "";
+    $("#estNum").textContent = { auto: "Free first", cast: "Free", narrate: narrateCost, restyle: "≈ 20 credits", cut: "Free", library: "Free" }[tab] ?? "";
+    $("#estSub").textContent = { auto: "credits only in step 2", cast: "characters cost nothing", narrate: S.narrate.engine === "gemini" ? "Google AI Studio, free" : `Kokoro, on ${PLACE.computer}`, restyle: "use Restyle clip", cut: "use Assemble film", library: "downloads cost nothing" }[tab] ?? "";
     btn.disabled = true;
   }
 }
@@ -1101,7 +1132,7 @@ async function loadGallery(prefer) {
   renderGallery(); renderTakes();
 }
 // Which saved files each tab's gallery shows. Shots uses stills as first and last frames as well as clips.
-const GALLERY_KINDS = { cast: ["image"], frames: ["image"], shots: ["video", "image"], restyle: ["video"], cut: ["video"], captions: ["video"] };
+const GALLERY_KINDS = { auto: ["video", "image"], cast: ["image"], frames: ["image"], shots: ["video", "image"], restyle: ["video"], cut: ["video"], captions: ["video"] };
 // How to name this computer and its bin. Starts with the Mac wording and is replaced by what the server reports, so a
 // PC says "this PC" and "the Recycle Bin".
 let PLACE = { computer: "this Mac", bin: "the Mac's Trash", binShort: "Mac Trash", platform: "darwin" };
@@ -1188,6 +1219,59 @@ async function poll(detailed = false) {
   } catch { $("#status").innerHTML = `<span class="pill"><i class="tally down"></i>Server offline</span>`; timer = setTimeout(poll, 5000); }
 }
 
+/* ---------- auto: script to film ---------- */
+const AUTO_FIELDS = { a_title: "title", a_script: "script", a_style: "style", a_cname: "cname", a_clook: "clook", a_aspect: "aspect", a_res: "res", a_caps: "caps", a_max: "max" };
+for (const [id, key] of Object.entries(AUTO_FIELDS)) {
+  $("#" + id).value = S.auto[key] ?? "";
+  $("#" + id).addEventListener("input", (e) => { S.auto[key] = e.target.value; save(); autoFit(); });
+}
+function autoFit() {
+  const n = S.auto.script.trim().split(/\s+/).filter(Boolean).length;
+  $("#a_fit").textContent = n ? `${n} words · about ${Math.round(n / 2.5)} s of narration` : "";
+}
+autoFit();
+function autoArgs(spend) {
+  const a = S.auto;
+  return {
+    title: a.title.trim(), script: a.script.trim(), style: a.style.trim() || undefined,
+    character: a.cname.trim() && a.clook.trim() ? { name: a.cname.trim(), look: a.clook.trim() } : undefined,
+    aspect_ratio: a.aspect, resolution: a.res, captions: a.caps, max_total_credits: Number(a.max) || 0, spend_credits: spend,
+  };
+}
+let autoTimer;
+function renderAuto(st) {
+  const shots = (st.shots || []).map((s) => `<div class="job"><div class="top"><span class="name">Shot ${s.shot} · ${s.seconds} s</span>${s.clip ? `<span class="badge done">clip</span>` : s.still ? `<span class="badge">still</span>` : ""}${s.error ? `<span class="badge failed">problem</span>` : ""}</div>
+    <p>${esc(s.line || "")}</p>${s.error ? `<p class="err">${esc(s.error)}</p>` : ""}
+    ${s.clip ? `<video controls playsinline preload="metadata" src="${media(s.clip)}"></video>` : s.still ? `<img class="out" src="${media(s.still)}">` : ""}</div>`).join("");
+  const film = st.captioned || st.film;
+  $("#a_out").innerHTML = `<div class="hint" ${st.status === "failed" ? 'style="border-color:var(--bad)"' : ""}><b>${esc({ running: "Working", awaiting_approval: "Ready to shoot", done: "Finished", failed: "Stopped" }[st.status] || st.status)}</b> · ${esc(st.step || "")}${st.error ? `<br><span class="err">${esc(st.error)}</span>` : ""}</div>
+    ${film ? `<video controls playsinline preload="metadata" src="${media(film)}" style="margin-top:12px"></video><p class="empty" style="margin-top:6px">${esc(film)}</p>` : ""}${shots}`;
+  $("#a_shoot").disabled = busy || st.status !== "awaiting_approval";
+  $("#a_shoot").textContent = st.status === "awaiting_approval" && st.estimate_credits !== undefined ? `2 · Shoot & finish (≈ ${st.estimate_credits} credits)` : "2 · Shoot & finish";
+  clearTimeout(autoTimer);
+  if (st.status === "running") autoTimer = setTimeout(autoPoll, 4000);
+  else if (st.status === "done") loadGallery(String(st.folder || "").split(/[\\/]/).pop());
+}
+async function autoPoll() {
+  const title = S.auto.title.trim(); if (!title || !LIVE) return;
+  try { renderAuto(await api("produce_status", { title })); } catch { /* nothing produced under this title yet */ }
+}
+async function autoStart(spend) {
+  if (!guard()) return;
+  const a = autoArgs(spend);
+  if (!a.title) return toast("Give the film a title.", true);
+  if (!a.script) return toast("Paste the script first.", true);
+  if (spend) {
+    const st = await api("produce_status", { title: a.title }).catch(() => null);
+    if (st && !confirm(`Shoot ${st.shots.filter((s) => !s.clip).length} clip(s) for about ${st.estimate_credits} credits?`)) return;
+  }
+  try { renderAuto(await api("produce", a)); toast(spend ? "Shooting. This takes a few minutes." : "Preparing: free steps only."); }
+  catch (err) { toast(err.message, true); }
+}
+$("#a_prep").onclick = () => autoStart(false);
+$("#a_shoot").onclick = () => autoStart(true);
+$("#a_title").addEventListener("change", autoPoll);
+
 /* ---------- boot ---------- */
 function renderAll() {
   for (const [id, val] of [["f_project", S.frames.project], ["s_project", S.shots.project], ["n_project", S.narrate.project], ["c_project", S.cut.project], ["e_project", S.cut.project], ["l_project", S.cut.project]]) if ($("#" + id) && !$("#" + id).value) $("#" + id).value = val;
@@ -1219,7 +1303,7 @@ for (const [id, path] of [["f_project", "frames"], ["s_project", "shots"], ["n_p
   try { [TECH, VOICES] = await Promise.all([api("techniques"), api("voices")]); } catch { VOICES = { kokoro: [], gemini: [] }; }
   applyPlace(VOICES.place);
   loadCast().then((c) => { CAST = c; renderCast(); }).catch(() => {});
-  renderAll(); showTab(hashTab() ?? S.tab); poll(true); loadGallery();
+  renderAll(); showTab(hashTab() ?? S.tab); poll(true); loadGallery(); autoPoll();
 })();
 </script>
 </body>

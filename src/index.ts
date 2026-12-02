@@ -343,4 +343,30 @@ server.registerTool(
   (args) => reply(patient("flow_presenter", core.presenter(args))),
 );
 
+server.registerTool(
+  "flow_produce",
+  {
+    title: "Script to finished film (autopilot)",
+    description:
+      "Turn a script into a finished, narrated, captioned video in one go: opens a new Flow project, draws the character, records the narration, draws one still per shot, then shoots each clip from its still, cuts them under the narration (watermark painted out, -14 LUFS) and burns in captions from the script. " +
+      "Runs in TWO passes. First call with spend_credits false (the default): only free steps, then it stops with the stills and a credit estimate - show the user both and get their OK. Then call again with the SAME title and spend_credits true. " +
+      "Answers at once and works in the background: follow it with flow_produce_status. Calling again with the same title resumes and never re-pays for a finished clip. " +
+      "For best results write `scenes` yourself: one visual per shot (one clear action each) with the script line spoken over it.",
+    inputSchema: shapes.produce,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  (args) => reply(core.produce(args)),
+);
+
+server.registerTool(
+  "flow_produce_status",
+  {
+    title: "Follow a flow_produce run",
+    description: "Where a flow_produce run is: current step, each shot's still and clip, the credit estimate, the finished film and captioned film paths, or why it stopped. Free; call it every minute or so while a run is going.",
+    inputSchema: shapes.produce_status,
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  (args) => reply(core.produce_status(args)),
+);
+
 await server.connect(new StdioServerTransport());

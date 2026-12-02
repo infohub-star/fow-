@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { captionPreviewHere, captionSetupHere, captionsHere, narrateHere, presenterHere, transcribeHere, voicesHere, type Core } from "./core.js";
 import { PORT, TOKEN_FILE } from "./server.js";
+import { produce, produceStatus, type ProduceArgs } from "./produce.js";
 
 // Used when another flow-mcp process (Studio or a second Claude client) already owns the Flow tab and queue.
 async function call(method: string, args: unknown): Promise<unknown> {
@@ -43,6 +44,9 @@ export class RemoteCore implements Core {
   captions = captionsHere;
   presenter = presenterHere;
   caption_setup = captionSetupHere;
+  // Runs here: it only calls the methods above, so the paid steps still go to the owner and its queue.
+  produce = (a: ProduceArgs) => produce(this, a as unknown);
+  produce_status = produceStatus;
 
   // Long waits are split up so no single HTTP request outlives fetch's header timeout.
   async wait(a: { job_ids?: string[]; timeout_seconds: number }): Promise<unknown> {

@@ -56,7 +56,14 @@ Mac is the tested platform. Windows support is new and hasn't been tried on a re
 
 ---
 
-## The toolkit: 22 tools
+## The toolkit: 24 tools
+
+### Autopilot
+
+| Name | What it does |
+|---|---|
+| **Script to Film** | Give it a script and it does everything else: a new Flow project, the character, the narration, one still per shot, then (after you OK the credit estimate) the clips, the final cut and the captions. Stops before spending anything, and picks up where it left off if it is interrupted |
+| **Autopilot Progress** | Shows which step a Script to Film run is on, with each shot's still and clip |
 
 ### Getting set up
 
@@ -119,8 +126,9 @@ This is a limit in Flow itself, not something we can program around. The exact j
 A web page served by that same program, reachable only from your own computer.
 Start it by double-clicking **Flow Studio.command** (Mac) or **Flow Studio.cmd** (Windows) in the project folder.
 
-Eight tabs, in the order you'd use them:
+Nine tabs, in the order you'd use them:
 
+0. **Auto**: paste a script, press *Prepare (free)*, check the stills, then *Shoot & finish*
 1. **Cast**: make characters and pick who's in the scene
 2. **Frames**: free key stills to lock the look before spending anything
 3. **Shots**: the paid clips, with a credit ceiling you set, and the card that carries on from a clip you already made

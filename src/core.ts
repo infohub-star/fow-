@@ -8,6 +8,7 @@ import { KOKORO_DEFAULT_VOICE, KOKORO_MB, KOKORO_VOICES, kokoroReady, speakWithK
 import { extractFirstFrame, extractFrameAt, extractLastFrame } from "./chain.js";
 import { burnCaptions, captionedName, captionSetup, previewCaptions, transcribe } from "./captions.js";
 import { presenter } from "./presenter.js";
+import { produce, produceShape, produceStatus, produceStatusShape } from "./produce.js";
 import { characterLook, createCharacter, createProject, downloadAsset, downloadCollection, trashAsset, editCharacter, getFlowState, type FlowState, listAssets, forgetCharacter, listCharacters, rememberCharacter, runAgentBatch, runContinue, runEdit, runGeneration } from "./flow.js";
 import { JobQueue, type Job } from "./queue.js";
 import { errorText, BIN, COMPUTER, moveToBin } from "./platform.js";
@@ -412,6 +413,8 @@ export const shapes = {
     voice: z.string().optional().describe("Flow voice name, e.g. 'Charon' (male, informative) or 'Aoede' (female, breezy)."),
   },
   techniques: { category: z.enum(["camera", "product", "transition", "image"]).optional() },
+  produce: produceShape,
+  produce_status: produceStatusShape,
 };
 
 type Args<K extends keyof typeof shapes> = z.infer<z.ZodObject<(typeof shapes)[K]>>;
@@ -460,6 +463,8 @@ export interface Core {
   captions(a: Args<"captions">): Promise<unknown>;
   presenter(a: Args<"presenter">): Promise<unknown>;
   caption_setup(): Promise<unknown>;
+  produce(a: Args<"produce">): Promise<unknown>;
+  produce_status(a: Args<"produce_status">): Promise<unknown>;
 }
 
 // Flow's own voices: still offered when giving a character a voice, but narration no longer goes through Flow.
@@ -821,6 +826,9 @@ export class LocalCore implements Core {
 
   voices = voicesHere;
   narrate = narrateHere;
+  // Script to finished film: chains the tools above (produce.ts), in whichever process gets the call.
+  produce = (a: Args<"produce">) => produce(this, a);
+  produce_status = produceStatus;
 
   async techniques({ category }: Args<"techniques">) {
     return TECHNIQUES.filter((t) => !category || t.category === category);

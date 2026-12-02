@@ -115,6 +115,24 @@ back. Everything after that is plain English; you never type tool names.
 
 ---
 
+## Autopilot: script to finished film
+
+One request does the whole film. Ask your assistant:
+
+> *"Use flow_produce to make a 30-second vertical reel called Morning Coffee from this script: … Style: warm,
+> photoreal, handheld."*
+
+It runs in two passes so nothing is spent without your OK:
+
+1. **Free pass**: opens a new Flow project, draws the character (if you name one), records the narration, and draws
+   one still per shot. It stops there and shows the stills with a credit estimate.
+2. **Paid pass** (only after you say yes): shoots each clip from its still, joins them under the narration, paints out
+   the watermark, levels the sound for phones and burns in captions taken from your script.
+
+It works in the background; `flow_produce_status` shows where it is. Asking again with the same title carries on where
+it stopped and never pays twice for a clip that already arrived. No assistant? The **Auto** tab in Flow Studio does
+the same with two buttons.
+
 ## Your first film
 
 Nothing below costs a credit until step 4, and the assistant asks before spending.
@@ -144,7 +162,9 @@ npm run studio     # then open http://127.0.0.1:8787
 
 or double-click **Flow Studio.command** (Mac) or **Flow Studio.cmd** (Windows).
 
-Eight tabs, in the order you would use them:
+Nine tabs, in the order you would use them:
+
+- **Auto**: paste a script and get a finished film: *Prepare (free)*, check the stills, then *Shoot & finish*.
 
 - **Cast**: reusable characters. Create them, edit them in place, or build one from a picture.
 - **Frames**: free stills, with *match previous frame* to keep a set on-model.
@@ -209,6 +229,8 @@ agree on what is running. That API listens on 127.0.0.1 only and needs a per-run
 | `flow_captions` | Burn spoken-word captions into any video, landscape or vertical, in one of five styles, at any height and size, in normal, capital or lowercase letters, in about 100 languages; returns the transcript so a misheard word can be fixed and the call repeated (local whisper.cpp, Chrome and FFmpeg, no credits) |
 | `flow_transcribe` | Hear the words in any video or audio on your computer, with each word's start and end time (local whisper.cpp, free) |
 | `flow_assemble` | Join clips into one MP4 (a project's clips, or any you list, in order) with optional music and voiceover, and separate volume for the clips' own sound. A voiceover can also be built line by line (`voice_lines`), each line cut from a take and placed at its own moment, for narration timed to on-screen titles (local FFmpeg, no credits) |
+| `flow_produce` | Script to finished film in one call: new project, character, narration, one still per shot (free pass, then stops with a credit estimate), then with `spend_credits: true` the clips, the cut and captions. Runs in the background and resumes by title |
+| `flow_produce_status` | Where a `flow_produce` run is: step, stills, clips, estimate, finished film, or why it stopped |
 | `flow_presenter` | Build an explainer from one recording of a talking presenter: each stretch shows them full frame (optional slow zoom) or in a corner circle over another clip, with their sound throughout (local FFmpeg, no credits) |
 
 **Continuity between shots:** `chain_previous` (this clip starts on the last frame of the previous
